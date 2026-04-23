@@ -24,8 +24,11 @@ async def detect_violence(file: UploadFile = File(...)):
             tmp.write(await file.read())
             video_path = tmp.name
 
-        # Predict
+        # 🔥 Predict
         result, score = predict_violence(video_path)
+
+        # ✅ FIX: Convert numpy.float32 → normal float
+        score = float(score)
 
         # 🚨 Send email ONLY if violence detected
         if result == "Violence Detected":
@@ -40,15 +43,15 @@ Confidence: {score:.2f}
 
 Immediate action required!
 """
-            send_alert(  "🚨 Violence Alert",message)
+            send_alert("🚨 Violence Alert", message)
 
+        # ✅ Proper JSON response
         return {
-            "camera": camera_id,
-            "room": room_number,
-            "result": result,
+            "camera": str(camera_id),
+            "room": str(room_number),
+            "result": str(result),
             "confidence": round(score, 2)
         }
 
     except Exception as e:
         return {"error": str(e)}
-    
